@@ -1,0 +1,133 @@
+import os
+
+# Nombre del archivo a utilizar
+NOMBRE_ARCHIVO = "productos.txt"
+
+# --- ACTIVIDAD 1: Crear archivo inicial --- [cite: 17]
+def crear_archivo_inicial():
+    """
+    Crea el archivo productos.txt con tres productos iniciales.
+    Si el archivo ya existe, no lo sobrescribe para evitar perder datos en pruebas repetidas.
+    """
+    if not os.path.exists(NOMBRE_ARCHIVO):
+        productos_iniciales = [
+            "Lapicera,120.5,30\n",
+            "Cuaderno,450.0,15\n",
+            "Regla,200.0,10\n"
+        ]
+        # Usamos modo 'w' para crear y escribir 
+        with open(NOMBRE_ARCHIVO, "w", encoding="utf-8") as archivo:
+            archivo.writelines(productos_iniciales)
+        print(f"✅ Archivo '{NOMBRE_ARCHIVO}' creado exitosamente.")
+    else:
+        print(f"ℹ️ El archivo '{NOMBRE_ARCHIVO}' ya existe, se usará el existente.")
+
+# --- ACTIVIDAD 2: Leer y mostrar productos --- [cite: 19, 20]
+def leer_y_mostrar():
+    """
+    Lee el archivo, procesa las líneas con strip y split, y muestra los datos formateados.
+    """
+    print("\n--- LISTADO DE PRODUCTOS ---")
+    if os.path.exists(NOMBRE_ARCHIVO):
+        # Usamos modo 'r' para lectura 
+        with open(NOMBRE_ARCHIVO, "r", encoding="utf-8") as archivo:
+            for linea in archivo:
+                # Procesamos la línea: quitamos espacios/saltos y separamos por comas
+                datos = linea.strip().split(",") 
+                if len(datos) == 3:
+                    nombre, precio, cantidad = datos
+                    print(f"Producto: {nombre} | Precio: ${precio} | Cantidad: {cantidad}")
+    else:
+        print("El archivo no existe.")
+
+# --- ACTIVIDAD 3: Agregar productos desde teclado --- [cite: 21]
+def agregar_producto_usuario():
+    """
+    Pide datos al usuario y los agrega al final del archivo sin borrar lo existente.
+    """
+    print("\n--- AGREGAR NUEVO PRODUCTO ---")
+    nombre = input("Ingrese nombre del producto: ")
+    precio = input("Ingrese precio: ")
+    cantidad = input("Ingrese cantidad: ")
+
+    # Usamos modo 'a' (append) para agregar al final sin borrar [cite: 12, 14]
+    with open(NOMBRE_ARCHIVO, "a", encoding="utf-8") as archivo:
+        archivo.write(f"\n{nombre},{precio},{cantidad}")
+    
+    print("✅ Producto agregado correctamente.")
+
+# --- ACTIVIDAD 4: Cargar en lista de diccionarios --- 
+def cargar_lista_diccionarios():
+    """
+    Lee el archivo y retorna una lista de diccionarios [{'nombre':..., 'precio':..., 'cantidad':...}]
+    """
+    lista_productos = []
+    if os.path.exists(NOMBRE_ARCHIVO):
+        with open(NOMBRE_ARCHIVO, "r", encoding="utf-8") as archivo:
+            for linea in archivo:
+                linea = linea.strip()
+                if linea:  # Verificar que la línea no esté vacía
+                    datos = linea.split(",")
+                    if len(datos) == 3:
+                        producto = {
+                            "nombre": datos[0],
+                            "precio": float(datos[1]),
+                            "cantidad": int(datos[2])
+                        }
+                        lista_productos.append(producto)
+    return lista_productos
+
+# --- ACTIVIDAD 5: Buscar producto --- [cite: 30]
+def buscar_producto(lista_productos):
+    """
+    Busca un producto por nombre en la lista de diccionarios.
+    """
+    print("\n--- BUSCAR PRODUCTO ---")
+    busqueda = input("Ingrese el nombre del producto a buscar: ").lower()
+    encontrado = False
+
+    for prod in lista_productos:
+        # Comparamos en minúsculas para facilitar la búsqueda
+        if prod["nombre"].lower() == busqueda:
+            print(f"¡Encontrado! -> Nombre: {prod['nombre']}, Precio: ${prod['precio']}, Stock: {prod['cantidad']}") # [cite: 31]
+            encontrado = True
+            break
+    
+    if not encontrado:
+        print("❌ Error: El producto no existe en la lista.") # [cite: 32]
+
+# --- ACTIVIDAD 6: Guardar (sobrescribir) productos --- [cite: 33]
+def guardar_productos_actualizados(lista_productos):
+    """
+    Simula una actualización masiva reescribiendo todo el archivo (modo 'w').
+    """
+    print("\n--- GUARDANDO CAMBIOS ---")
+    # Aquí reescribimos el archivo completo con la lista que tenemos en memoria
+    with open(NOMBRE_ARCHIVO, "w", encoding="utf-8") as archivo:
+        for prod in lista_productos:
+            linea = f"{prod['nombre']},{prod['precio']},{prod['cantidad']}\n"
+            archivo.write(linea)
+    print("✅ Archivo actualizado correctamente.")
+
+# --- BLOQUE PRINCIPAL ---
+if __name__ == "__main__":
+    # 1. Crear archivo inicial
+    crear_archivo_inicial()
+    
+    # 2. Mostrar lo que hay
+    leer_y_mostrar()
+    
+    # 3. Agregar uno nuevo
+    agregar_producto_usuario()
+    
+    # 4. Cargar en memoria (lista de diccionarios) para procesar
+    mis_productos = cargar_lista_diccionarios()
+    
+    # 5. Buscar
+    buscar_producto(mis_productos)
+    
+    # 6. Guardar (Sobrescribir)
+    # Nota: En este ejemplo, como la lista 'mis_productos' se cargó ANTES de la búsqueda
+    # y no la modificamos en memoria, al guardar quedará igual. 
+    # Pero la función cumple con la Actividad 6 de saber cómo sobrescribir.
+    guardar_productos_actualizados(mis_productos)
